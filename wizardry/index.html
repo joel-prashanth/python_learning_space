@@ -111,6 +111,28 @@ const REWARDS=[
 ];
 // Stones are updated by hand in a commit when a skill is proven. Streak lives in this browser.
 const DONE=["0.0","0.1","0.2","0.3","1.0","1.1","1.2","1.3"];
+const TRACKS=[
+ {id:"a",t:"Agentic AI Engineering",sub:"Build LLM apps and agents that work in production.",m:[
+  {t:"LLM foundations",s:["Tokens and context windows","Messages API and system prompts","Streaming responses","Structured output with Pydantic","Prompt design and few-shot examples","Cost and latency basics"]},
+  {t:"Tool use",s:["Define a tool schema","The tool-calling loop","Error handling and retries for tools","Parallel tool calls","Build an agent loop from scratch"]},
+  {t:"Retrieval",s:["Embeddings","Chunking strategies","A vector store","Retrieval and reranking","Build RAG with citations"]},
+  {t:"Memory and state",s:["Conversation memory","A long-term memory store","Summarising long context","Checkpoint and resume a run"]},
+  {t:"Multi-agent systems",s:["Planner and worker pattern","Handoffs between agents","Shared state","Orchestration with a framework","Build a multi-agent system alone"]},
+  {t:"Evals and reliability",s:["Golden datasets","LLM as judge","Regression evals in CI","Tracing and observability","Guardrails and output validation","Prompt injection defence"]},
+  {t:"Production",s:["Rate limits and caching","Cost controls","Build an MCP server","Human-in-the-loop approval","Deploy an agent service","Ship an agent product to real users"]}
+ ]},
+ {id:"b",t:"Interview and DSA",sub:"Data structures, algorithms and interview craft in Python.",m:[
+  {t:"Foundations",s:["Big-O analysis","Arrays and strings","Two pointers","Sliding window","Prefix sums","Hash maps and sets"]},
+  {t:"Linear structures",s:["Linked lists","Stacks","Queues and deques","Monotonic stack"]},
+  {t:"Search and sort",s:["Binary search","Sorting algorithms","Binary search on the answer","Heaps and top-K"]},
+  {t:"Recursion and trees",s:["Recursion and backtracking","Binary trees","Binary search trees","Tries","BFS and DFS on trees"]},
+  {t:"Graphs",s:["Graph representations","BFS and DFS on graphs","Topological sort","Union-find","Shortest paths with Dijkstra"]},
+  {t:"DP, greedy and bits",s:["1D dynamic programming","2D dynamic programming","Knapsack and subsequences","Greedy and intervals","Bit manipulation"]},
+  {t:"Interview craft",s:["Clarify and plan out loud","Test your own code","50 problems solved","100 problems solved","Low-level design: model classes","System design: a URL shortener","Timed mock interview"]}
+ ]}
+];
+// Track stones are keyed "trackId.module.index", for example "b.0.1". Add keys here when proven.
+const TDONE=[];
 const START="2026-11-17";
 const KEY="wizardry-v1";
 function load(){
@@ -120,13 +142,14 @@ function load(){
 function save(n){
   try{localStorage.setItem(KEY,JSON.stringify({last:n.last,streak:n.streak,best:n.best,freezes:n.freezes,days:n.days,skip:n.skip||[]}));return true}catch(e){return false}
 }
-const withDone=n=>{n.skip=Array.isArray(n.skip)?n.skip:[];n.done=DONE.filter(k=>!n.skip.includes(k));n.start=START;return n};
+const withDone=n=>{n.skip=Array.isArray(n.skip)?n.skip:[];n.done=DONE.filter(k=>!n.skip.includes(k));n.tdone=TDONE.filter(k=>!n.skip.includes(k));n.start=START;return n};
 let S=withDone(load());
 const ymd=d=>d.toLocaleDateString('en-CA');
 const today=()=>ymd(new Date());
 const diff=(a,b)=>Math.round((new Date(a+'T12:00:00')-new Date(b+'T12:00:00'))/864e5);
 const shift=(d,n)=>{const t=new Date(d+'T12:00:00');t.setDate(t.getDate()+n);return ymd(t)};
 const key=(l,i)=>l+'.'+i;
+const tkey=(t,m,i)=>t+'.'+m+'.'+i;
 const doneCount=l=>LEVELS[l].s.filter((_,i)=>S.done.includes(key(l,i))).length;
 const levelDone=l=>doneCount(l)===LEVELS[l].s.length;
 const current=()=>{for(let l=0;l<LEVELS.length;l++){if(!levelDone(l))return l}return LEVELS.length-1};
@@ -155,6 +178,14 @@ function render(){
     const nextIdx=L.s.findIndex((_,i)=>!S.done.includes(key(l,i)));
     return `<details ${l===cur?'open':''}><summary><span>Level ${l}, ${L.t}</span><span class="tag">${doneCount(l)} / ${L.s.length}</span></summary>
     <p class="test">Test: ${L.test}</p><ol>${L.s.map((s,i)=>`<li class="${S.done.includes(key(l,i))?'done':(l===cur&&i===nextIdx)?'next':''}"><i class="c"></i><span>${s}</span></li>`).join('')}</ol></details>`}).join('')}</section>`;
+  h+=TRACKS.map(T=>{
+    const tot=T.m.reduce((n,M)=>n+M.s.length,0), dn=S.tdone.filter(k=>k.startsWith(T.id+'.')).length, pc=Math.round(dn/tot*100);
+    let nxt=null;T.m.forEach((M,mi)=>M.s.forEach((_,i)=>{if(!nxt&&!S.tdone.includes(tkey(T.id,mi,i)))nxt=tkey(T.id,mi,i)}));
+    return `<section class="card"><div class="row"><h2>${T.t}</h2><span class="num">${dn} / ${tot}</span></div>
+    <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pc}"><i style="width:${pc}%"></i></div>
+    <p class="note">${T.sub} Separate from the ten levels.</p>
+    ${T.m.map((M,mi)=>{const c=M.s.filter((_,i)=>S.tdone.includes(tkey(T.id,mi,i))).length;
+      return `<details><summary><span>${M.t}</span><span class="tag">${c} / ${M.s.length}</span></summary><ol>${M.s.map((x,i)=>{const k=tkey(T.id,mi,i);return `<li class="${S.tdone.includes(k)?'done':k===nxt?'next':''}"><i class="c"></i><span>${x}</span></li>`}).join('')}</ol></details>`}).join('')}</section>`}).join('');
   document.getElementById('app').innerHTML=h;
   const b=document.getElementById('log'); if(b)b.addEventListener('click',logRep);
   const on=(id,fn)=>{const e=document.getElementById(id);if(e)e.addEventListener('click',fn)};
@@ -164,7 +195,7 @@ function render(){
 }
 let askReset=false;
 function resetStreak(){
-  const n=withDone({last:"2000-01-01",streak:0,best:0,freezes:0,days:[],skip:DONE.slice()});
+  const n=withDone({last:"2000-01-01",streak:0,best:0,freezes:0,days:[],skip:DONE.concat(TDONE)});
   askReset=false;
   if(!save(n)){askReset=true;render();document.getElementById('msg').textContent='This browser blocked saving, so the reset will not stick.';return}
   S=n;render();

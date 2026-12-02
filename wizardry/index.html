@@ -110,7 +110,8 @@ const REWARDS=[
  [100,"Title: Hundred-Day Pythonista. Plan your first small library."]
 ];
 // Stones are updated by hand in a commit when a skill is proven. Streak lives in this browser.
-const DONE=["0.0","0.1","0.2","0.3","1.0","1.1","1.2","1.3"];
+// Clean start (Dec 2026): keys are "v2.level.index". Add a key here when a stone is proven.
+const DONE=["v2.0.0"];
 const TRACKS=[
  {id:"a",t:"Agentic AI Engineering",sub:"Build LLM apps and agents that work in production.",m:[
   {t:"LLM foundations",s:["Tokens and context windows","Messages API and system prompts","Streaming responses","Structured output with Pydantic","Prompt design and few-shot examples","Cost and latency basics"]},
@@ -148,7 +149,7 @@ const ymd=d=>d.toLocaleDateString('en-CA');
 const today=()=>ymd(new Date());
 const diff=(a,b)=>Math.round((new Date(a+'T12:00:00')-new Date(b+'T12:00:00'))/864e5);
 const shift=(d,n)=>{const t=new Date(d+'T12:00:00');t.setDate(t.getDate()+n);return ymd(t)};
-const key=(l,i)=>l+'.'+i;
+const key=(l,i)=>'v2.'+l+'.'+i;
 const tkey=(t,m,i)=>t+'.'+m+'.'+i;
 const doneCount=l=>LEVELS[l].s.filter((_,i)=>S.done.includes(key(l,i))).length;
 const levelDone=l=>doneCount(l)===LEVELS[l].s.length;

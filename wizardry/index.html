@@ -59,6 +59,9 @@ h2{font-size:1.15rem;font-weight:800}
 .dot b{display:block;height:26px;border-radius:8px;background:var(--flame-soft);margin-bottom:4px}
 .dot.on b{background:var(--flame)}
 button{font:600 1rem var(--body);border:0;border-radius:12px;padding:14px 16px;width:100%;background:var(--accent);color:#fff;cursor:pointer}
+button.ghost{background:transparent;color:var(--muted);border:1px solid var(--line);margin-top:10px;padding:10px 16px;font-size:.9rem}
+button.danger{background:#c0392b;color:#fff;border-color:#c0392b}
+.confirm{display:flex;gap:10px;margin-top:10px}.confirm button{margin:0}
 button:disabled{background:var(--accent-soft);color:var(--muted);cursor:default}
 button:focus-visible,summary:focus-visible{outline:3px solid var(--flame);outline-offset:2px}
 .note{font-size:.85rem;color:var(--muted);margin:8px 0 0}
@@ -143,7 +146,8 @@ function render(){
   h+=`<section class="card"><div class="streak">${FLAME}<div><div class="big num">${shown}</div><div class="sub">day streak. Best ${S.best}. Freezes ${S.freezes}.</div></div></div>
   <div class="dots">${week.join('')}</div>
   <button id="log" ${gap===0?'disabled':''}>${gap===0?'Rep logged for today':'Log today\'s rep'}</button>
-  <p class="note" id="msg">${state}. A rep is 30 minutes where you wrote and ran code yourself, from a blank file.</p></section>`;
+  <p class="note" id="msg">${state}. A rep is 30 minutes where you wrote and ran code yourself, from a blank file.</p>
+  ${askReset?`<p class="note"><b>Erase streak, best, freezes and logged days on this device?</b> Stones are not affected.</p><div class="confirm"><button class="ghost danger" id="resetYes">Yes, reset</button><button class="ghost" id="resetNo">Cancel</button></div>`:`<button class="ghost" id="reset">Reset streak</button>`}</section>`;
   h+=`<section class="card"><h2>Streak rewards</h2>${REWARDS.map(([d,r])=>`<div class="rw ${S.best>=d?'got':'lock'}"><span class="d">${d} days</span><span>${r}${S.best>=d?' <b>Unlocked.</b>':''}</span></div>`).join('')}
   <p class="note">A freeze is earned at every 7 days, up to 2. It covers one missed day.</p></section>`;
   h+=`<section class="card"><h2>The ten levels</h2>${LEVELS.map((L,l)=>{
@@ -152,6 +156,17 @@ function render(){
     <p class="test">Test: ${L.test}</p><ol>${L.s.map((s,i)=>`<li class="${S.done.includes(key(l,i))?'done':(l===cur&&i===nextIdx)?'next':''}"><i class="c"></i><span>${s}</span></li>`).join('')}</ol></details>`}).join('')}</section>`;
   document.getElementById('app').innerHTML=h;
   const b=document.getElementById('log'); if(b)b.addEventListener('click',logRep);
+  const on=(id,fn)=>{const e=document.getElementById(id);if(e)e.addEventListener('click',fn)};
+  on('reset',()=>{askReset=true;render()});
+  on('resetNo',()=>{askReset=false;render()});
+  on('resetYes',resetStreak);
+}
+let askReset=false;
+function resetStreak(){
+  const n={last:"2000-01-01",streak:0,best:0,freezes:0,days:[],done:DONE,start:START};
+  askReset=false;
+  if(!save(n)){askReset=true;render();document.getElementById('msg').textContent='This browser blocked saving, so the reset will not stick.';return}
+  S=n;render();
 }
 
 async function logRep(){

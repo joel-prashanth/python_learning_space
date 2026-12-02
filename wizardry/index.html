@@ -115,12 +115,13 @@ const START="2026-11-17";
 const KEY="wizardry-v1";
 function load(){
   try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&Array.isArray(j.days))return j}catch(e){}
-  return {last:"2026-11-17",streak:1,best:1,freezes:0,days:["2026-11-17"]};
+  return {last:"2026-11-17",streak:1,best:1,freezes:0,days:["2026-11-17"],skip:[]};
 }
 function save(n){
-  try{localStorage.setItem(KEY,JSON.stringify({last:n.last,streak:n.streak,best:n.best,freezes:n.freezes,days:n.days}));return true}catch(e){return false}
+  try{localStorage.setItem(KEY,JSON.stringify({last:n.last,streak:n.streak,best:n.best,freezes:n.freezes,days:n.days,skip:n.skip||[]}));return true}catch(e){return false}
 }
-let S=Object.assign(load(),{done:DONE,start:START});
+const withDone=n=>{n.skip=Array.isArray(n.skip)?n.skip:[];n.done=DONE.filter(k=>!n.skip.includes(k));n.start=START;return n};
+let S=withDone(load());
 const ymd=d=>d.toLocaleDateString('en-CA');
 const today=()=>ymd(new Date());
 const diff=(a,b)=>Math.round((new Date(a+'T12:00:00')-new Date(b+'T12:00:00'))/864e5);
@@ -147,7 +148,7 @@ function render(){
   <div class="dots">${week.join('')}</div>
   <button id="log" ${gap===0?'disabled':''}>${gap===0?'Rep logged for today':'Log today\'s rep'}</button>
   <p class="note" id="msg">${state}. A rep is 30 minutes where you wrote and ran code yourself, from a blank file.</p>
-  ${askReset?`<p class="note"><b>Erase streak, best, freezes and logged days on this device?</b> Stones are not affected.</p><div class="confirm"><button class="ghost danger" id="resetYes">Yes, reset</button><button class="ghost" id="resetNo">Cancel</button></div>`:`<button class="ghost" id="reset">Reset streak</button>`}</section>`;
+  ${askReset?`<p class="note"><b>Reset stepping stones, streak, best, freezes and logged days on this device?</b> Stones added to the code later will still show.</p><div class="confirm"><button class="ghost danger" id="resetYes">Yes, reset</button><button class="ghost" id="resetNo">Cancel</button></div>`:`<button class="ghost" id="reset">Reset streak</button>`}</section>`;
   h+=`<section class="card"><h2>Streak rewards</h2>${REWARDS.map(([d,r])=>`<div class="rw ${S.best>=d?'got':'lock'}"><span class="d">${d} days</span><span>${r}${S.best>=d?' <b>Unlocked.</b>':''}</span></div>`).join('')}
   <p class="note">A freeze is earned at every 7 days, up to 2. It covers one missed day.</p></section>`;
   h+=`<section class="card"><h2>The ten levels</h2>${LEVELS.map((L,l)=>{
@@ -163,7 +164,7 @@ function render(){
 }
 let askReset=false;
 function resetStreak(){
-  const n={last:"2000-01-01",streak:0,best:0,freezes:0,days:[],done:DONE,start:START};
+  const n=withDone({last:"2000-01-01",streak:0,best:0,freezes:0,days:[],skip:DONE.slice()});
   askReset=false;
   if(!save(n)){askReset=true;render();document.getElementById('msg').textContent='This browser blocked saving, so the reset will not stick.';return}
   S=n;render();
@@ -179,7 +180,7 @@ async function logRep(){
   n.best=Math.max(n.best,n.streak);
   if(n.streak%7===0&&n.freezes<2)n.freezes+=1;
   n.last=t; n.days=n.days.concat([t]).slice(-60);
-  n.done=DONE; n.start=START;
+  withDone(n);
   if(!save(n)){msg.textContent='This browser blocked saving, so the streak will not stick. Allow site storage and try again.';return}
   S=n; render();
 }

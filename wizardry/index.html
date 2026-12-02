@@ -89,17 +89,17 @@ li.done span{color:var(--muted);text-decoration:line-through}
 <main id="app"></main>
 <script>
 const LEVELS=[
- {t:"Initiate",test:"Predict what a short program prints.",s:["Values and names","Types and strictness","Division and truthiness","Run a file yourself"]},
- {t:"Apprentice",test:"Write a 10-line program from a blank file.",s:["Lists and dicts","Functions","if and loops","Files and errors","Solve a 10-line task alone"]},
- {t:"Journeyman",test:"Build a small command-line tool alone.",s:["Modules and imports","Classes","Exceptions","Tests with pytest","Ship a small CLI"]},
- {t:"Engineer",test:"Add a feature to a library-based app with no walkthrough.",s:["Pydantic models","A FastAPI endpoint alone","Calling an HTTP API","A database","Add a feature unaided"]},
- {t:"Architect",test:"Structure and ship a real product.",s:["Type hints","Project structure","Async basics","Debug code you did not write","Sarvantha v1 live"]},
- {t:"Adept",test:"Write idiomatic Python without thinking about it.",s:["Comprehensions","Generators","Decorators","Context managers","Profile a slow function"]},
- {t:"Artisan",test:"Design a library others can use.",s:["Design a clean API","Packaging","Strict typing with mypy","Fix a production bug","Review an architecture"]},
- {t:"Wizard",test:"Explain and use how Python works inside.",s:["The GIL and threads","Memory and references","The import system","Descriptors and metaclasses","Read CPython source"]},
- {t:"Archmage",test:"Publish a library strangers depend on.",s:["Publish to PyPI","Docs site","Release pipeline","100 installs by strangers","Handle issues and pull requests"]},
- {t:"Sage",test:"Get your code merged into major projects.",s:["First merged pull request","Five merged pull requests","Review others' code","Fix a bug in a major library","Write a deep technical post"]},
- {t:"Legend",test:"Others learn from and build on your work.",s:["Teach a full course","A library others rely on","Mentor 10 people","Syntaxo flagship project","Lead an open-source project"]}
+ {t:"Initiate",test:"Predict what a short program prints.",s:["Values and names","Types and strictness","Division and truthiness","Run a file yourself","Strings and f-strings","Input, output and print","Virtual environments with uv","Read a traceback"]},
+ {t:"Apprentice",test:"Write a 10-line program from a blank file.",s:["Lists and dicts","Functions","if and loops","Files and errors","Tuples and sets","Slicing and sorting","Scope and mutable default arguments","pathlib and json","csv and datetime","Solve a 10-line task alone"]},
+ {t:"Journeyman",test:"Build a small command-line tool alone.",s:["Modules and packages","Classes","Dunder methods and properties","Dataclasses","Exceptions and custom errors","Logging","Command-line arguments","Config and environment variables","Git and GitHub workflow","Tests with pytest","Ship a small CLI"]},
+ {t:"Engineer",test:"Add a feature to a library-based app with no walkthrough.",s:["Pydantic models","HTTP and REST basics","Calling an HTTP API with timeouts and retries","SQL and SQLite","An ORM with SQLAlchemy","A FastAPI endpoint alone","Auth basics: hashing and tokens","Dependencies and middleware in FastAPI","Database migrations","Call an LLM API with structured output","Docker for a Python app","Add a feature unaided"]},
+ {t:"Architect",test:"Structure and ship a real product.",s:["Type hints","Project structure and pyproject.toml","Async basics","Async HTTP and database calls","Background jobs and queues","Caching with Redis","Debug code you did not write","CI with GitHub Actions","Deploy a service","Logs, metrics and error tracking","Sarvantha v1 live"]},
+ {t:"Adept",test:"Write idiomatic Python without thinking about it.",s:["Comprehensions","Iterators and generators","itertools and functools","Decorators","Context managers","Protocols and abstract base classes","Pattern matching","Threads, processes and asyncio compared","Complexity and core algorithms","Lint and format with ruff","Profile a slow function"]},
+ {t:"Artisan",test:"Design a library others can use.",s:["Design a clean API","Packaging and publishing basics","Strict typing with mypy","Generics and TypedDict","Docstrings and docs","Versioning and changelogs","Fixtures, mocking and property-based tests","Security basics: secrets, injection, dependencies","Fix a production bug","Review an architecture"]},
+ {t:"Wizard",test:"Explain and use how Python works inside.",s:["The GIL and threads","Memory and references","Garbage collection","Bytecode with dis","The import system","The data model in depth","Descriptors and metaclasses","Call C from Python","Free-threading and subinterpreters","Read CPython source"]},
+ {t:"Archmage",test:"Publish a library strangers depend on.",s:["Publish to PyPI","Docs site","Release pipeline","Backwards compatibility policy","A plugin system","Security reports and dependency hygiene","100 installs by strangers","Handle issues and pull requests"]},
+ {t:"Sage",test:"Get your code merged into major projects.",s:["First merged pull request","Five merged pull requests","Triage issues in a major project","Review others' code","Fix a bug in a major library","Give a talk or workshop","Write a deep technical post"]},
+ {t:"Legend",test:"Others learn from and build on your work.",s:["Teach a full course","A library others rely on","Mentor 10 people","Syntaxo flagship project","Speak at a conference","Lead an open-source project"]}
 ];
 const REWARDS=[
  [3,"You choose the next lesson topic."],
